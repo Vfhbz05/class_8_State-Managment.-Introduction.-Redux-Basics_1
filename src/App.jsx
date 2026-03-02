@@ -1,18 +1,19 @@
-import { useState } from 'react';
-
+import { useState, useEffect } from 'react';
 import { Field } from './components/Field';
 import { Information } from './components/Information';
 import { AppLayout } from './components/AppLayout';
+import { store } from './store';
  
 function App() {
- const [currentPlayer, setCurrentPlayer] = useState('X');
- const [isGameEnded, setIsGameEnded] = useState(false);
- const [isDraw, setIsDraw] = useState(false);
- const[field, setField] = useState([
-	'', '', '',
-	'', '', '',
-	'', '', ''
- ]);
+ const [state, setState] = useState(store.getState);
+ 
+ useEffect(()=>{
+	const unsubscribe = store.subscribe(()=>{
+		setState(store.getState());
+	});
+	return ()=>unsubscribe();
+ },[]);
+
 	const WIN_PATTERNS = [
 		[0, 1, 2], [3, 4, 5], [6, 7, 8], // Варианты побед по горизонтали
 		[0, 3, 6], [1, 4, 7], [2, 5, 8], // Варианты побед по вертикали
@@ -39,43 +40,40 @@ function App() {
 		}
 
 		const onClickToCell = (index) => {
-			if(field[index] !== '' || isGameEnded){
+			const currentState = store.getState();
+
+			if(currentState.field[index] !== '' || currentState.isGameEnded){
 				return;
 			}
 
-			const newField = [...field];
-			newField[index] = currentPlayer;
+			const newField = [...currentState.field];
+			newField[index] = currentState.currentPlayer;
 
 			const winner = getWinner(newField);
 			const isDrawResult = getDraw(newField);
 
-			setField(newField);
+			store.dispatch({type: 'SET_FIELD', payload: newField});
+
 			if(winner) {
-				setIsGameEnded(true);
+				store.dispatch({type: 'SET_GAME_ENDED', payload: true});
 			} else if (isDrawResult){
-				setIsDraw(true);
-				setIsGameEnded(true);
+				store.dispatch({type: 'SET_DRAW', payload: true});
+				store.dispatch({type: 'SET_IS_GAME_ENDED', payload: true});
 			} else {
-				setCurrentPlayer(currentPlayer === 'X' ? 'O' : 'X')
+				store.dispatch({type:'SET_CURRENT_PLAYER', payload: currentState.currentPlayer === 'X'? 'O': 'X'})
+			}
 			};
-		} ;
 
 		const onClickRestart = () => {
-			setCurrentPlayer('X');
-			setField([
-					'', '', '',
-					'', '', '',
-					'', '', '',
-				]);
-			setIsDraw(false);
-			setIsGameEnded(false);
+			store.dispatch({type:'RESTART_GAME'});
 		}
+
  return(
   <div>
 	<AppLayout information = {
-		<Information currentPlayer={currentPlayer} isGameEnded={isGameEnded} isDraw={isDraw}/>
+		<Information currentPlayer={state.currentPlayer} isGameEnded={state.isGameEnded} isDraw={state.isDraw}/>
 		}
-		field = {<Field field = {field} onClickToCell = {onClickToCell}/>
+		field = {<Field field = {state.field} onClickToCell = {onClickToCell}/>
 		}
 		onClickRestart = {onClickRestart}/>
   </div>
