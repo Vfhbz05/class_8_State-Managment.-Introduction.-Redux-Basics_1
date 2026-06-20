@@ -1,20 +1,21 @@
 import { InformationLayout } from './InformationLayout';
 import PropTypes from 'prop-types';
 
-export const Information  = ({currentPlayer, isGameEnded, isDraw}) => {
- let status;
+export const Information  = ({state}) => {
 
- if (isDraw){
-	status = 'Ничья';
- } else if (isGameEnded){
-	status = `Победил ${currentPlayer}`;
- } else {
-	status = `Ходит ${currentPlayer}`;
- };
+	const {currentPlayer, isGameEnded, isDraw} = state;
 
- return (
-	<InformationLayout status = {status} currentPlayer ={currentPlayer}/>
- )
+	let status = `Ходит ${currentPlayer}`;
+
+	if (isDraw){
+		status = 'Ничья';
+	} else if (isGameEnded){
+		status = `Победил ${currentPlayer}`;
+	};
+
+	return (
+		<InformationLayout status = {status} currentPlayer ={currentPlayer}/>
+	)
 };
 
 Information.PropTypes = {
