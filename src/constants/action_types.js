@@ -1,0 +1,4 @@
+export const ACTION_TYPES = {
+	MAKE_MOVE: 'MAKE_MOVE',
+	RESTART_GAME: 'RESTART_GAME'
+}

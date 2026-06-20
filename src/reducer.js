@@ -1,3 +1,4 @@
+import {WIN_PATTERNS, ACTION_TYPES} from './constants'
 export const initialState = {
 	field: ['', '', '', '', '', '', '', '', ''],
 	currentPlayer: 'X',
@@ -5,36 +6,46 @@ export const initialState = {
 	isDraw: false
 };
 
+const checkWinner = (field) => {
+	for (const pattern of WIN_PATTERNS) {
+		const [a,b,c] = pattern;
+		if(field[a] && field[a] === field[b] && field[a] === field[c]){
+			return field[a];
+		}
+	}
+	return null;
+}
+
 export const appReducer = (state = initialState, {type, payload} ) => {
 		switch(type){
 
-			case 'SET_FIELD': {
+			case ACTION_TYPES.MAKE_MOVE: {
+				const index = payload;
+				if(state.isGameEnded || state.field[index]){
+					return state;
+				}
+
+				const newField = [...state.field];
+				newField[index] = state.currentPlayer;
+
+				const winner = checkWinner(newField);
+				const hasEmptyCells = newField.includes('');
+
 				return{
 					...state,
-					field: payload,
-				}};
-				case 'SET_CURRENT_PLAYER': {
-				return {
-					...state,
-					currentPlayer: payload
-				};
-			};
-			case 'SET_GAME_ENDED':{
-				return {
-					...state,
-					isGameEnded: payload
-				};
-				};
-			case 'SET_DRAW':{
-				return {
-					...state,
-					isDraw: payload
-				};
-			};
+					field: newField,
+					isGameEnded: !!winner || !hasEmptyCells,
+					isDraw: !winner && !hasEmptyCells,
+					currentPlayer: winner || !hasEmptyCells 
+						? state.currentPlayer 
+						: (state.currentPlayer === 'X' ? 'O' : 'X')
+				}
+			}
 
-			case 'RESTART_GAME': {
+			case ACTION_TYPES.RESTART_GAME: {
 				return initialState;
-			};
+			}
+			
 			default: return state;
 		}
 	}

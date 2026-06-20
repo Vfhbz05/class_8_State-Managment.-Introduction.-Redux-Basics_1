@@ -11,7 +11,7 @@ function App() {
 	const unsubscribe = store.subscribe(()=>{
 		setState(store.getState());
 	});
-	return ()=>unsubscribe();
+	return () => unsubscribe();
  },[]);
 
 	const WIN_PATTERNS = [
