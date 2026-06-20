@@ -30,16 +30,16 @@ export const appReducer = (state = initialState, {type, payload} ) => {
 
 				const winner = checkWinner(newField);
 				const hasEmptyCells = newField.includes('');
-
-				return{
-					...state,
-					field: newField,
-					isGameEnded: !!winner || !hasEmptyCells,
-					isDraw: !winner && !hasEmptyCells,
-					currentPlayer: winner || !hasEmptyCells 
+				const nextState = {
+						...state,
+						field: newField,
+						isGameEnded: !!winner || !hasEmptyCells,
+						isDraw: !winner && !hasEmptyCells,
+						currentPlayer: winner || !hasEmptyCells 
 						? state.currentPlayer 
 						: (state.currentPlayer === 'X' ? 'O' : 'X')
-				}
+					};
+					return nextState;
 			}
 
 			case ACTION_TYPES.RESTART_GAME: {
